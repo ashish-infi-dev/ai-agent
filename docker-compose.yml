@@ -1,0 +1,43 @@
+services:
+  postgres-main:
+    image: postgres:16-alpine
+    container_name: db-tuner-main
+    command: >
+      postgres
+      -c shared_preload_libraries=pg_stat_statements
+      -c pg_stat_statements.track=all
+    environment:
+      POSTGRES_USER: tuner
+      POSTGRES_PASSWORD: tuner_secret
+      POSTGRES_DB: saas_demo
+    ports:
+      - "15432:5432"
+    volumes:
+      - ./scripts/init-main.sql:/docker-entrypoint-initdb.d/01-init.sql
+      - ./scripts/seed_demo_data.sql:/docker-entrypoint-initdb.d/02-seed.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tuner -d saas_demo"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres-sandbox:
+    image: postgres:16-alpine
+    container_name: db-tuner-sandbox
+    command: >
+      postgres
+      -c shared_preload_libraries=pg_stat_statements
+      -c pg_stat_statements.track=all
+    environment:
+      POSTGRES_USER: tuner
+      POSTGRES_PASSWORD: tuner_secret
+      POSTGRES_DB: saas_sandbox
+    ports:
+      - "15433:5432"
+    volumes:
+      - ./scripts/init-sandbox.sql:/docker-entrypoint-initdb.d/01-init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tuner -d saas_sandbox"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
